@@ -1,3 +1,5 @@
+inherit_from: .rubocop_todo.yml
+
 AllCops:
   TargetRubyVersion: 2.3
 
@@ -28,6 +30,9 @@ Metrics/MethodLength:
 
 Metrics/ModuleLength:
   Max: 150 # TODO: Lower to 100
+  Exclude:
+    # Grandfathered baseline: 163 lines; carry-over from legacy code.
+    - 'lib/twitter/rest/utils.rb'
 
 Metrics/ParameterLists:
   Max: 4

@@ -1,0 +1,49 @@
+name: PR checks
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+concurrency:
+  group: pr-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rubocop:
+    name: RuboCop (lint baseline gate)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          # Gemspec targets `>= 2.3`; 2.7 is the oldest still installable
+          # on current ubuntu-latest images. Bump alongside the gemspec.
+          ruby-version: '2.7'
+          bundler-cache: true
+
+      - name: Run RuboCop
+        # The lint baseline lives in .rubocop_todo.yml — existing violations
+        # are grandfathered, only NEW violations fail the gate. Regenerate
+        # explicitly with `bundle exec rubocop --auto-gen-config`.
+        run: bundle exec rubocop
+
+  rspec:
+    name: RSpec
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '2.7'
+          bundler-cache: true
+
+      - name: Run RSpec
+        # NOTE: there are 11 pre-existing test failures on master related to
+        # `File.size` stubbing under modern RSpec/WebMock. This job will be
+        # red until those are fixed — that is the honest state. Do not
+        # baseline failing tests; fix them.
+        run: bundle exec rspec

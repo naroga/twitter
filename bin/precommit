@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Local precommit gate. Mirrors CI: runs RuboCop (with baseline) and RSpec.
+#
+# Usage:
+#   bin/precommit           # full run
+#   bin/precommit --lint    # rubocop only
+#   bin/precommit --test    # rspec only
+#
+# This is NOT a git hook — it's a manual script. Run it before pushing.
+
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+run_lint=1
+run_test=1
+case "${1:-}" in
+  --lint) run_test=0 ;;
+  --test) run_lint=0 ;;
+  "")     ;;
+  *)
+    echo "Usage: bin/precommit [--lint|--test]" >&2
+    exit 64
+    ;;
+esac
+
+fail=0
+
+if [ "$run_lint" = 1 ]; then
+  echo "==> RuboCop (baseline gate)"
+  if ! bundle exec rubocop; then
+    fail=1
+  fi
+fi
+
+if [ "$run_test" = 1 ]; then
+  echo "==> RSpec"
+  if ! bundle exec rspec; then
+    fail=1
+  fi
+fi
+
+exit "$fail"
