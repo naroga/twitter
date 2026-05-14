@@ -1,6 +1,7 @@
 *.gem
 *~
 .bundle
+.claude/stories/
 .rvmrc
 .yardoc
 Gemfile.lock
